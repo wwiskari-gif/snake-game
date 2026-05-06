@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8">
+  <title>Snake-peli</title>
+  <style>
+    body {
+      text-align: center;
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: white;
+    }
+    canvas {
+      background: #222;
+      display: block;
+      margin: 20px auto;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🐍 Snake</h1>
+<p>Käytä nuolinäppäimiä</p>
+<canvas id="game" width="400" height="400"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const grid = 20;
+let snake = [{x: 200, y: 200}];
+let dx = grid;
+let dy = 0;
+let food = {
+  x: Math.floor(Math.random() * 20) * grid,
+  y: Math.floor(Math.random() * 20) * grid
+};
+let score = 0;
+
+function gameLoop() {
+  requestAnimationFrame(gameLoop);
+
+  if (++count < 5) return;
+  count = 0;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // liikuta käärmettä
+  const head = {x: snake[0].x + dx, y: snake[0].y + dy};
+
+  // seinät wrap
+  if (head.x < 0) head.x = canvas.width - grid;
+  if (head.x >= canvas.width) head.x = 0;
+  if (head.y < 0) head.y = canvas.height - grid;
+  if (head.y >= canvas.height) head.y = 0;
+
+  snake.unshift(head);
+
+  // syö ruokaa
+  if (head.x === food.x && head.y === food.y) {
+    score++;
+    food.x = Math.floor(Math.random() * 20) * grid;
+    food.y = Math.floor(Math.random() * 20) * grid;
+  } else {
+    snake.pop();
+  }
+
+  // piirrä ruoka
+  ctx.fillStyle = "red";
+  ctx.fillRect(food.x, food.y, grid - 1, grid - 1);
+
+  // piirrä käärme
+  ctx.fillStyle = "lime";
+  snake.forEach((segment, index) => {
+    ctx.fillRect(segment.x, segment.y, grid - 1, grid - 1);
+
+    // törmäys itseensä
+    for (let i = index + 1; i < snake.length; i++) {
+      if (segment.x === snake[i].x && segment.y === snake[i].y) {
+        alert("Game Over! Pisteet: " + score);
+        snake = [{x: 200, y: 200}];
+        dx = grid;
+        dy = 0;
+        score = 0;
+      }
+    }
+  });
+}
+
+let count = 0;
+requestAnimationFrame(gameLoop);
+
+// ohjaus
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft" && dx === 0) {
+    dx = -grid; dy = 0;
+  } else if (e.key === "ArrowUp" && dy === 0) {
+    dx = 0; dy = -grid;
+  } else if (e.key === "ArrowRight" && dx === 0) {
+    dx = grid; dy = 0;
+  } else if (e.key === "ArrowDown" && dy === 0) {
+    dx = 0; dy = grid;
+  }
+});
+</script>
+
+</body>
+</html>
